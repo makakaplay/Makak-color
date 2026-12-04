@@ -2,32 +2,10 @@ name: MAKAK COLOR 2.0 Release
 on:
   push:
     branches: [main]
-    paths: ['MAKAK-COLOR-v2.0-SOURCE.zip']
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  apk:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - run: unzip -q MAKAK-COLOR-v2.0-SOURCE.zip -d source
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-      - uses: android-actions/setup-android@v3
-      - run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.9'
-      - run: gradle -p source/android --no-daemon assembleDebug
-      - run: cp source/android/app/build/outputs/apk/debug/app-debug.apk MAKAK-COLOR-v2.0.apk
-      - uses: actions/upload-artifact@v4
-        with:
-          name: MAKAK-COLOR-v2.0-APK
-          path: MAKAK-COLOR-v2.0.apk
-          if-no-files-found: error
   pages:
     runs-on: ubuntu-latest
     permissions:
@@ -39,14 +17,33 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - run: |
-          unzip -q MAKAK-COLOR-v2.0-SOURCE.zip -d source
-          mkdir site
-          cp source/index.html source/manifest.webmanifest source/sw.js source/.nojekyll site/
-          cp -r source/icons site/
+      - run: python3 tools/build.py
       - uses: actions/configure-pages@v5
+        with:
+          enablement: true
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
       - uses: actions/deploy-pages@v4
         id: deployment
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/build.py
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - run: gradle -p android --no-daemon assembleDebug
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk MAKAK-COLOR-v2.0.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MAKAK-COLOR-v2.0-APK
+          path: MAKAK-COLOR-v2.0.apk
+          if-no-files-found: error
