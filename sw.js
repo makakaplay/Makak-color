@@ -1,5 +1,5 @@
 const PREFIX='makak-color-'+self.registration.scope+'-';
-const CACHE=PREFIX+'2.2.0-brush-controls';
+const CACHE=PREFIX+'2.3.0-scenic-gallery';
 const PARTS=["./parts/game-00.part","./parts/game-01.part","./parts/game-02.part","./parts/game-03.part","./parts/game-04.part","./parts/game-05.part","./parts/game-06.part","./parts/game-07.part","./parts/game-08.part","./parts/game-09.part","./parts/game-10.part","./parts/game-11.part","./parts/game-12.part","./parts/game-13.part","./parts/game-14.part"];
 const FILES=['./index.html','./hotfix.json','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/maskable-512.png','./icons/apple-touch-icon.png',...PARTS];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES.map(path=>new Request(new URL(path,self.registration.scope),{cache:'reload'})))).then(()=>self.skipWaiting())));
