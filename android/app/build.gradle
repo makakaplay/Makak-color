@@ -2,7 +2,7 @@ plugins { id 'com.android.application' }
 android {
     namespace 'com.makakaplay.color'
     compileSdk 35
-    defaultConfig { applicationId 'com.makakaplay.color'; minSdk 23; targetSdk 34; versionCode 12; versionName '2.0.2' }
+    defaultConfig { applicationId 'com.makakaplay.color'; minSdk 23; targetSdk 34; versionCode 13; versionName '2.0.3' }
     sourceSets { main { assets.srcDirs = [layout.buildDirectory.dir('generated/game').get().asFile] } }
 }
 tasks.register('copyGame', Copy) { from rootProject.file('game.html'); rename { 'index.html' }; into layout.buildDirectory.dir('generated/game') }

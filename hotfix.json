@@ -1,11 +1,11 @@
 [
   [
     "<title>MAKAK COLOR 2.0</title>",
-    "<title>MAKAK COLOR 2.0.2</title>"
+    "<title>MAKAK COLOR 2.0.3</title>"
   ],
   [
     "<span class=\"version\">2.0</span>",
-    "<span class=\"version\">2.0.2</span>"
+    "<span class=\"version\">2.0.3</span>"
   ],
   [
     "<script>\nconst ART=",
@@ -90,5 +90,45 @@
   [
     "if(requested)location.reload()",
     "if(requested||!$('storageBoot').hidden)location.reload()"
+  ],
+  [
+    ".tools .hint{color:#6847c7}.board.special #board{cursor:cell}.board.eraser #board{cursor:crosshair}",
+    ".tools .hint{color:#6847c7}.board.special #board{cursor:cell}.board.eraser #board{cursor:crosshair}.brush-control{display:flex;align-items:center;gap:12px;padding:2px 3px 10px;color:#81798d;font-size:12px}.brush-control strong{min-width:38px;color:#6847c7;font-variant-numeric:tabular-nums}.brush-control input{flex:1;width:100%;max-width:240px;margin:0;accent-color:#7654d9;touch-action:pan-y}.brush-control[hidden]{display:none!important}@media(orientation:landscape) and (max-height:500px){.brush-control{grid-column:1/-1;grid-row:3}}"
+  ],
+  [
+    "<div class=\"palette-head\"><span id=\"colorStatus\">Палитра</span>",
+    "<label class=\"brush-control\" id=\"brushControl\"><span>Размер кисти</span><strong id=\"brushSizeValue\">1×1</strong><input id=\"brushSize\" type=\"range\" min=\"1\" max=\"7\" step=\"2\" value=\"1\" aria-label=\"Размер кисти\"></label><div class=\"palette-head\"><span id=\"colorStatus\">Палитра</span>"
+  ],
+  [
+    "instantBrush:false,eco:false};",
+    "instantBrush:false,eco:false,brushSize:1};"
+  ],
+  [
+    "for(const k of ['sound','vibration','motion','instantBrush','eco'])if(typeof p[k]==='boolean')prefs[k]=p[k];if(typeof p.volume==='number'&&Number.isFinite(p.volume))",
+    "for(const k of ['sound','vibration','motion','instantBrush','eco'])if(typeof p[k]==='boolean')prefs[k]=p[k];if([1,3,5,7].includes(p.brushSize))prefs.brushSize=p.brushSize;if(typeof p.volume==='number'&&Number.isFinite(p.volume))"
+  ],
+  [
+    "function motionOn(){return prefs.motion&&!prefs.eco&&!reduceMotion.matches}\nfunction applyPrefs()",
+    "function motionOn(){return prefs.motion&&!prefs.eco&&!reduceMotion.matches}\nfunction syncBrushControl(){const input=$('brushSize');if(!input)return;input.value=prefs.brushSize;$('brushSizeValue').textContent=prefs.brushSize+'×'+prefs.brushSize;$('brushControl').hidden=tool!=='brush'}\nfunction applyPrefs()"
+  ],
+  [
+    "$('instantBrush').checked=prefs.instantBrush;if($('ecoSetting'))",
+    "$('instantBrush').checked=prefs.instantBrush;syncBrushControl();if($('ecoSetting'))"
+  ],
+  [
+    "$('instantBrush').onchange=e=>{prefs.instantBrush=e.target.checked;updatePrefs()};$('resetSettings').onclick=",
+    "$('instantBrush').onchange=e=>{prefs.instantBrush=e.target.checked;updatePrefs()};$('brushSize').oninput=e=>{prefs.brushSize=Number(e.target.value);updatePrefs()};$('resetSettings').onclick="
+  ],
+  [
+    "function setTool(t){tool=t;for(const k of Object.keys(tips))$('tool-'+k).setAttribute('aria-pressed',String(k===t));$('boardWrap').classList.toggle('special',t==='fill'||t==='bomb');$('boardWrap').classList.toggle('eraser',t==='erase');setPan(false)}",
+    "function setTool(t){tool=t;for(const k of Object.keys(tips))$('tool-'+k).setAttribute('aria-pressed',String(k===t));$('boardWrap').classList.toggle('special',t==='fill'||t==='bomb');$('boardWrap').classList.toggle('eraser',t==='erase');$('brushControl').hidden=t!=='brush';setPan(false)}"
+  ],
+  [
+    "function stroke(from,to,color,t='brush'){if(!a||(done===total&&t!=='erase'))return;let {x,y}=grid(from);const end=grid(to);const dx=Math.abs(end.x-x),dy=-Math.abs(end.y-y),sx=x<end.x?1:-1,sy=y<end.y?1:-1;let err=dx+dy,changed=false;const cap=dx-dy+1;for(let i=0;i<cap;i++){changed=(t==='erase'?eraseCell(x,y):paintCell(x,y,color))||changed;if(x===end.x&&y===end.y)break;const e2=2*err;if(e2>=dy){err+=dy;x+=sx}if(e2<=dx){err+=dx;y+=sy}}if(t==='erase')afterErase(changed);else afterPaint(changed)}",
+    "function stroke(from,to,color,t='brush'){if(!a||(done===total&&t!=='erase'))return;let {x,y}=grid(from);const end=grid(to);const dx=Math.abs(end.x-x),dy=-Math.abs(end.y-y),sx=x<end.x?1:-1,sy=y<end.y?1:-1;let err=dx+dy,changed=false;const cap=dx-dy+1,radius=t==='brush'?Math.floor((prefs.brushSize||1)/2):0;const stamp=(cx,cy)=>{for(let yy=cy-radius;yy<=cy+radius;yy++)for(let xx=cx-radius;xx<=cx+radius;xx++)changed=(t==='erase'?eraseCell(xx,yy):paintCell(xx,yy,color))||changed};for(let i=0;i<cap;i++){stamp(x,y);if(x===end.x&&y===end.y)break;const e2=2*err;if(e2>=dy){err+=dy;x+=sx}if(e2<=dx){err+=dx;y+=sy}}if(t==='erase')afterErase(changed);else afterPaint(changed)}"
+  ],
+  [
+    "$('tip').textContent=gesture.tool==='erase'?'Ластик · веди по закрашенным клеткам':'Кисть · веди по клеткам выбранного цвета'",
+    "$('tip').textContent=gesture.tool==='erase'?'Ластик · веди по закрашенным клеткам':'Кисть '+prefs.brushSize+'×'+prefs.brushSize+' · веди по клеткам выбранного цвета'"
   ]
 ]
