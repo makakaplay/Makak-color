@@ -97,19 +97,19 @@
   ],
   [
     "<div class=\"palette-head\"><span id=\"colorStatus\">Палитра</span>",
-    "<label class=\"brush-control\" id=\"brushControl\"><span>Размер кисти</span><strong id=\"brushSizeValue\">1×1</strong><input id=\"brushSize\" type=\"range\" min=\"1\" max=\"7\" step=\"2\" value=\"1\" aria-label=\"Размер кисти\"></label><div class=\"palette-head\"><span id=\"colorStatus\">Палитра</span>"
+    "<label class=\"brush-control\" id=\"brushControl\"><span>Размер кисти</span><strong id=\"brushSizeValue\">1×1</strong><input id=\"brushSize\" type=\"range\" min=\"1\" max=\"15\" step=\"2\" value=\"1\" aria-label=\"Размер кисти\"><select id=\"brushShape\" aria-label=\"Форма кисти\"><option value=\"square\">Квадрат</option><option value=\"circle\">Круг</option></select></label><div class=\"palette-head\"><span id=\"colorStatus\">Палитра</span>"
   ],
   [
     "instantBrush:false,eco:false};",
-    "instantBrush:false,eco:false,brushSize:1};"
+    "instantBrush:false,eco:false,brushSize:1,brushShape:'square'};"
   ],
   [
     "for(const k of ['sound','vibration','motion','instantBrush','eco'])if(typeof p[k]==='boolean')prefs[k]=p[k];if(typeof p.volume==='number'&&Number.isFinite(p.volume))",
-    "for(const k of ['sound','vibration','motion','instantBrush','eco'])if(typeof p[k]==='boolean')prefs[k]=p[k];if([1,3,5,7].includes(p.brushSize))prefs.brushSize=p.brushSize;if(typeof p.volume==='number'&&Number.isFinite(p.volume))"
+    "for(const k of ['sound','vibration','motion','instantBrush','eco'])if(typeof p[k]==='boolean')prefs[k]=p[k];if([1,3,5,7,9,11,13,15].includes(p.brushSize))prefs.brushSize=p.brushSize;if(p.brushShape==='square'||p.brushShape==='circle')prefs.brushShape=p.brushShape;if(typeof p.volume==='number'&&Number.isFinite(p.volume))"
   ],
   [
     "function motionOn(){return prefs.motion&&!prefs.eco&&!reduceMotion.matches}\nfunction applyPrefs()",
-    "function motionOn(){return prefs.motion&&!prefs.eco&&!reduceMotion.matches}\nfunction syncBrushControl(){const input=$('brushSize');if(!input)return;input.value=prefs.brushSize;$('brushSizeValue').textContent=prefs.brushSize+'×'+prefs.brushSize;$('brushControl').hidden=tool!=='brush'}\nfunction applyPrefs()"
+    "function motionOn(){return prefs.motion&&!prefs.eco&&!reduceMotion.matches}\nfunction syncBrushControl(){const input=$('brushSize');if(!input)return;input.value=prefs.brushSize;$('brushSizeValue').textContent=prefs.brushSize+'×'+prefs.brushSize;$('brushShape').value=prefs.brushShape;$('brushControl').hidden=tool!=='brush'}\nfunction applyPrefs()"
   ],
   [
     "$('instantBrush').checked=prefs.instantBrush;if($('ecoSetting'))",
@@ -117,19 +117,19 @@
   ],
   [
     "$('instantBrush').onchange=e=>{prefs.instantBrush=e.target.checked;updatePrefs()};$('resetSettings').onclick=",
-    "$('instantBrush').onchange=e=>{prefs.instantBrush=e.target.checked;updatePrefs()};$('brushSize').oninput=e=>{prefs.brushSize=Number(e.target.value);updatePrefs()};$('resetSettings').onclick="
+    "$('instantBrush').onchange=e=>{prefs.instantBrush=e.target.checked;updatePrefs()};$('brushSize').oninput=e=>{prefs.brushSize=Number(e.target.value);updatePrefs()};$('brushShape').onchange=e=>{prefs.brushShape=e.target.value==='circle'?'circle':'square';updatePrefs()};$('resetSettings').onclick="
   ],
   [
     "function setTool(t){tool=t;for(const k of Object.keys(tips))$('tool-'+k).setAttribute('aria-pressed',String(k===t));$('boardWrap').classList.toggle('special',t==='fill'||t==='bomb');$('boardWrap').classList.toggle('eraser',t==='erase');setPan(false)}",
-    "function setTool(t){tool=t;for(const k of Object.keys(tips))$('tool-'+k).setAttribute('aria-pressed',String(k===t));$('boardWrap').classList.toggle('special',t==='fill'||t==='bomb');$('boardWrap').classList.toggle('eraser',t==='erase');$('brushControl').hidden=t!=='brush';setPan(false)}"
+    "function setTool(t){tool=t;for(const k of Object.keys(tips))$('tool-'+k).setAttribute('aria-pressed',String(k===t));$('boardWrap').classList.toggle('special',t==='fill'||t==='bomb');$('boardWrap').classList.toggle('eraser',t==='erase');syncBrushControl();setPan(false);updateBrushPreview()}"
   ],
   [
     "function stroke(from,to,color,t='brush'){if(!a||(done===total&&t!=='erase'))return;let {x,y}=grid(from);const end=grid(to);const dx=Math.abs(end.x-x),dy=-Math.abs(end.y-y),sx=x<end.x?1:-1,sy=y<end.y?1:-1;let err=dx+dy,changed=false;const cap=dx-dy+1;for(let i=0;i<cap;i++){changed=(t==='erase'?eraseCell(x,y):paintCell(x,y,color))||changed;if(x===end.x&&y===end.y)break;const e2=2*err;if(e2>=dy){err+=dy;x+=sx}if(e2<=dx){err+=dx;y+=sy}}if(t==='erase')afterErase(changed);else afterPaint(changed)}",
-    "function stroke(from,to,color,t='brush'){if(!a||(done===total&&t!=='erase'))return;let {x,y}=grid(from);const end=grid(to);const dx=Math.abs(end.x-x),dy=-Math.abs(end.y-y),sx=x<end.x?1:-1,sy=y<end.y?1:-1;let err=dx+dy,changed=false;const cap=dx-dy+1,radius=t==='brush'?Math.floor((prefs.brushSize||1)/2):0;const stamp=(cx,cy)=>{for(let yy=cy-radius;yy<=cy+radius;yy++)for(let xx=cx-radius;xx<=cx+radius;xx++)changed=(t==='erase'?eraseCell(xx,yy):paintCell(xx,yy,color))||changed};for(let i=0;i<cap;i++){stamp(x,y);if(x===end.x&&y===end.y)break;const e2=2*err;if(e2>=dy){err+=dy;x+=sx}if(e2<=dx){err+=dx;y+=sy}}if(t==='erase')afterErase(changed);else afterPaint(changed)}"
+    "function stroke(from,to,color,t='brush'){if(!a||(done===total&&t!=='erase'))return;let {x,y}=grid(from);const end=grid(to);const dx=Math.abs(end.x-x),dy=-Math.abs(end.y-y),sx=x<end.x?1:-1,sy=y<end.y?1:-1;let err=dx+dy,changed=false;const cap=dx-dy+1,radius=t==='brush'?Math.floor((prefs.brushSize||1)/2):0;const circle=t==='brush'&&prefs.brushShape==='circle';const stamp=(cx,cy)=>{for(let yy=cy-radius;yy<=cy+radius;yy++)for(let xx=cx-radius;xx<=cx+radius;xx++){if(circle&&(xx-cx)*(xx-cx)+(yy-cy)*(yy-cy)>radius*radius)continue;changed=(t==='erase'?eraseCell(xx,yy):paintCell(xx,yy,color))||changed}};for(let i=0;i<cap;i++){stamp(x,y);if(x===end.x&&y===end.y)break;const e2=2*err;if(e2>=dy){err+=dy;x+=sx}if(e2<=dx){err+=dx;y+=sy}}if(t==='erase')afterErase(changed);else afterPaint(changed)}"
   ],
   [
     "$('tip').textContent=gesture.tool==='erase'?'Ластик · веди по закрашенным клеткам':'Кисть · веди по клеткам выбранного цвета'",
-    "$('tip').textContent=gesture.tool==='erase'?'Ластик · веди по закрашенным клеткам':'Кисть '+prefs.brushSize+'×'+prefs.brushSize+' · веди по клеткам выбранного цвета'"
+    "$('tip').textContent=gesture.tool==='erase'?'Ластик · веди по закрашенным клеткам':'Кисть '+prefs.brushSize+'×'+prefs.brushSize+' · '+(prefs.brushShape==='circle'?'круглая':'квадратная')+' · веди по клеткам выбранного цвета'"
   ],
   [
     "<canvas id=\"board\" aria-label=\"Поле пиксельной раскраски\"></canvas>",
@@ -141,7 +141,7 @@
   ],
   [
     "let tool='brush',hintIndex=-1,hintTimer=0;",
-    "let tool='brush',hintIndex=-1,hintTimer=0,brushPreviewPoint=null;\nfunction brushPreviewBounds(point,camera,width,height,size){\n if(!point||!camera||camera.cell<=0)return null;\n const x=Math.floor((point.x-camera.ox)/camera.cell),y=Math.floor((point.y-camera.oy)/camera.cell);\n const radius=Math.floor(size/2);\n const left=Math.max(0,x-radius),top=Math.max(0,y-radius),right=Math.min(width,x+radius+1),bottom=Math.min(height,y+radius+1);\n if(right<=left||bottom<=top)return null;\n return {left:camera.ox+left*camera.cell,top:camera.oy+top*camera.cell,width:(right-left)*camera.cell,height:(bottom-top)*camera.cell};\n}\nfunction updateBrushPreview(camera){\n const box=$('brushPreview');\n if(!box)return;\n if(!a||!brushPreviewPoint||$('game').hidden||!$('complete').hidden||panMode||space||done===total||(tool!=='brush'&&tool!=='erase')||(gesture&&['pan','pinch','blocked'].includes(gesture.mode))){box.hidden=true;return}\n const bounds=brushPreviewBounds(brushPreviewPoint,camera||cameraView(),a.w,a.h,tool==='erase'?1:prefs.brushSize);\n if(!bounds){box.hidden=true;return}\n box.style.left=bounds.left+'px';box.style.top=bounds.top+'px';box.style.width=bounds.width+'px';box.style.height=bounds.height+'px';box.classList.toggle('erasing',tool==='erase');box.hidden=false;\n}\nfunction clearBrushPreview(){brushPreviewPoint=null;const box=$('brushPreview');if(box)box.hidden=true}\nfunction trackBrushPreview(e){if(!a)return;if(e.pointerType!=='mouse'&&!pointers.has(e.pointerId))return;brushPreviewPoint=local(e);updateBrushPreview()}\n"
+    "let tool='brush',hintIndex=-1,hintTimer=0,brushPreviewPoint=null;\nconst HISTORY_LIMIT=50,HISTORY_MEMORY_LIMIT=24*1024*1024;\nlet undoStack=[],redoStack=[],historyCurrent=null,historyHold=false,historyApplying=false,historyBytes=0;\nfunction historyActionBytes(action){return action.indices.byteLength+action.before.byteLength+action.after.byteLength}\nfunction updateHistoryUI(){const undo=$('undoAction'),redo=$('redoAction'),status=$('historyStatus');if(!undo||!redo||!status)return;undo.disabled=undoStack.length===0;redo.disabled=redoStack.length===0;status.textContent=undoStack.length+' / '+HISTORY_LIMIT;status.title='История действий текущего сеанса'}\nfunction resetHistory(){undoStack=[];redoStack=[];historyCurrent=null;historyHold=false;historyApplying=false;historyBytes=0;updateHistoryUI()}\nfunction beginHistory(){if(!a||!filled||historyApplying||historyCurrent)return;historyCurrent={artId:a.id,beforeSelected:selected,before:new Uint8Array(filled.length),seen:new Uint8Array(filled.length),indices:[]}}\nfunction recordHistory(index){if(historyApplying||!a||!filled)return;if(!historyCurrent)beginHistory();const current=historyCurrent;if(!current||current.seen[index])return;current.seen[index]=1;current.before[index]=filled[index]?1:0;current.indices.push(index)}\nfunction clearRedoHistory(){for(const action of redoStack)historyBytes-=historyActionBytes(action);redoStack.length=0;historyBytes=Math.max(0,historyBytes)}\nfunction commitHistory(){if(!historyCurrent)return;const current=historyCurrent;historyCurrent=null;if(!a||current.artId!==a.id){updateHistoryUI();return}const changed=[];for(const index of current.indices)if(current.before[index] !== (filled[index]?1:0))changed.push(index);if(!changed.length){updateHistoryUI();return}const indices=new Uint32Array(changed.length),before=new Uint8Array(changed.length),after=new Uint8Array(changed.length);for(let j=0;j<changed.length;j++){const index=changed[j];indices[j]=index;before[j]=current.before[index];after[j]=filled[index]?1:0}const action={artId:current.artId,indices,before,after,beforeSelected:current.beforeSelected,afterSelected:selected};clearRedoHistory();undoStack.push(action);historyBytes+=historyActionBytes(action);while(undoStack.length>HISTORY_LIMIT||historyBytes>HISTORY_MEMORY_LIMIT){const oldest=undoStack.shift();if(!oldest)break;historyBytes-=historyActionBytes(oldest)}historyBytes=Math.max(0,historyBytes);updateHistoryUI()}\nfunction applyHistoryAction(action,undo){if(!a||action.artId!==a.id)return false;historyApplying=true;for(let j=0;j<action.indices.length;j++){const index=action.indices[j],target=undo?action.before[j]:action.after[j],current=filled[index]?1:0;if(current===target)continue;const color=a.pixels[index];if(!color)continue;filled[index]=target;overviewDirty.add(index);megaDelta(index,target?1:-1);if(target){paintOrder.add(index);remaining[color]--;done++}else{paintOrder.delete(index);remaining[color]++;done--}}selected=undo?action.beforeSelected:action.afterSelected;if(!Number.isInteger(selected)||selected<1||selected>a.colors.length)selected=Math.max(1,remaining.findIndex((value,index)=>index>0&&value>0));historyApplying=false;clearHint();effects=[];completionPending=done===total;if(done<total)$('complete').hidden=true;$('artTitle').textContent=done===total&&a.reveal?a.reveal:a.name;queueSave();queueRefresh();scheduleDraw();feedback('brush');if(completionPending&&!pointers.size)showComplete();return true}\nfunction undoHistory(){if(pointers.size){notify('Заверши текущий штрих перед отменой');return}historyHold=false;commitHistory();if(!a||!undoStack.length)return;const action=undoStack.pop();if(!applyHistoryAction(action,true)){historyBytes-=historyActionBytes(action);updateHistoryUI();return}redoStack.push(action);updateHistoryUI()}\nfunction redoHistory(){if(pointers.size){notify('Заверши текущий штрих перед повтором');return}historyHold=false;commitHistory();if(!a||!redoStack.length)return;const action=redoStack.pop();if(!applyHistoryAction(action,false)){historyBytes-=historyActionBytes(action);updateHistoryUI();return}undoStack.push(action);updateHistoryUI()}\nfunction historyShortcut(e){if(!a||(!e.ctrlKey&&!e.metaKey)||e.altKey)return;const target=e.target;if(target&&(target.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)))return;const key=(e.key||'').toLowerCase();if(key==='z'){e.preventDefault();if(e.shiftKey)redoHistory();else undoHistory()}else if(key==='y'){e.preventDefault();redoHistory()}}\nfunction brushPreviewBounds(point,camera,width,height,size){\n if(!point||!camera||camera.cell<=0)return null;\n const x=Math.floor((point.x-camera.ox)/camera.cell),y=Math.floor((point.y-camera.oy)/camera.cell);\n const radius=Math.floor(size/2);\n const left=Math.max(0,x-radius),top=Math.max(0,y-radius),right=Math.min(width,x+radius+1),bottom=Math.min(height,y+radius+1);\n if(right<=left||bottom<=top)return null;\n return {left:camera.ox+left*camera.cell,top:camera.oy+top*camera.cell,width:(right-left)*camera.cell,height:(bottom-top)*camera.cell};\n}\nfunction updateBrushPreview(camera){\n const box=$('brushPreview');\n if(!box)return;\n if(!a||!brushPreviewPoint||$('game').hidden||!$('complete').hidden||panMode||space||done===total||(tool!=='brush'&&tool!=='erase')||(gesture&&['pan','pinch','blocked'].includes(gesture.mode))){box.hidden=true;return}\n const bounds=brushPreviewBounds(brushPreviewPoint,camera||cameraView(),a.w,a.h,tool==='erase'?1:prefs.brushSize);\n if(!bounds){box.hidden=true;return}\n box.style.left=bounds.left+'px';box.style.top=bounds.top+'px';box.style.width=bounds.width+'px';box.style.height=bounds.height+'px';box.classList.toggle('erasing',tool==='erase');box.classList.toggle('round',tool==='brush'&&prefs.brushShape==='circle');box.hidden=false;\n}\nfunction clearBrushPreview(){brushPreviewPoint=null;const box=$('brushPreview');if(box)box.hidden=true}\nfunction trackBrushPreview(e){if(!a)return;if(e.pointerType!=='mouse'&&!pointers.has(e.pointerId))return;brushPreviewPoint=local(e);updateBrushPreview()}\n"
   ],
   [
     "view={cell,ox,oy};drawMegaMap(view);",
@@ -149,11 +149,11 @@
   ],
   [
     "function endAll(){stopHold();",
-    "function endAll(){clearBrushPreview();stopHold();"
+    "function endAll(){clearBrushPreview();historyHold=false;commitHistory();stopHold();"
   ],
   [
     "function beginPinch(){stopHold();",
-    "function beginPinch(){clearBrushPreview();stopHold();"
+    "function beginPinch(){clearBrushPreview();historyHold=false;commitHistory();stopHold();"
   ],
   [
     "$('tip').textContent=v?'Перемещение · нажми ✋ для кисти':tips[tool]}",
@@ -161,6 +161,62 @@
   ],
   [
     "initStudioDB();",
-    "canvas.addEventListener('pointermove',trackBrushPreview);\ncanvas.addEventListener('pointerdown',trackBrushPreview);\ncanvas.addEventListener('pointerenter',trackBrushPreview);\ncanvas.addEventListener('pointerleave',clearBrushPreview);\ncanvas.addEventListener('pointercancel',clearBrushPreview);\ncanvas.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')clearBrushPreview();else trackBrushPreview(e)});\ncanvas.addEventListener('lostpointercapture',e=>{if(e.pointerType!=='mouse')clearBrushPreview()});\nwindow.addEventListener('blur',clearBrushPreview);\nwindow.addEventListener('keydown',e=>{if(e.code==='Space')updateBrushPreview()});\nwindow.addEventListener('keyup',e=>{if(e.code==='Space')updateBrushPreview()});\ninitStudioDB();"
+    "canvas.addEventListener('pointermove',trackBrushPreview);\ncanvas.addEventListener('pointerdown',trackBrushPreview);\ncanvas.addEventListener('pointerenter',trackBrushPreview);\ncanvas.addEventListener('pointerleave',clearBrushPreview);\ncanvas.addEventListener('pointercancel',clearBrushPreview);\ncanvas.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')clearBrushPreview();else trackBrushPreview(e)});\ncanvas.addEventListener('lostpointercapture',e=>{if(e.pointerType!=='mouse')clearBrushPreview()});\nwindow.addEventListener('blur',clearBrushPreview);\nwindow.addEventListener('keydown',e=>{if(e.code==='Space')updateBrushPreview()});\nwindow.addEventListener('keyup',e=>{if(e.code==='Space')updateBrushPreview()});\n$('undoAction').onclick=undoHistory;$('redoAction').onclick=redoHistory;$('undoComplete').onclick=undoHistory;updateHistoryUI();document.addEventListener('keydown',historyShortcut);\ninitStudioDB();"
+  ],
+  [
+    "<div class=\"bottom\"><div class=\"tools\"",
+    "<div class=\"bottom\"><div class=\"history-bar\" role=\"group\" aria-label=\"История действий\"><button id=\"undoAction\" type=\"button\" disabled aria-label=\"Отменить действие\" title=\"Отменить · Ctrl+Z\">↶ Отмена</button><span id=\"historyStatus\" title=\"История текущего сеанса\">0 / 50</span><button id=\"redoAction\" type=\"button\" disabled aria-label=\"Повторить действие\" title=\"Повторить · Ctrl+Y\">Повтор ↷</button></div><div class=\"tools\""
+  ],
+  [
+    "<button class=\"primary\" id=\"next\">К библиотеке</button><button class=\"secondary\" id=\"replayComplete\">",
+    "<button class=\"primary\" id=\"next\">К библиотеке</button><button class=\"secondary\" id=\"undoComplete\">Отменить последнее действие</button><button class=\"secondary\" id=\"replayComplete\">"
+  ],
+  [
+    "#storageBoot button{border:1px solid #8885;border-radius:8px;padding:8px 14px;background:var(--bg);color:var(--ink)}",
+    "#storageBoot button{border:1px solid #8885;border-radius:8px;padding:8px 14px;background:var(--bg);color:var(--ink)}\n.brush-control select{max-width:112px;min-width:92px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);padding:6px 7px;font:inherit;font-size:11px}\n#brushPreview.round{border-radius:50%}\n.history-bar{display:flex;align-items:center;justify-content:center;gap:8px;grid-column:1/-1;margin:0 0 8px;min-width:0}\n.history-bar button{border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);padding:6px 10px;font:inherit;font-size:12px;white-space:nowrap;min-height:32px}\n.history-bar button:disabled{opacity:.35;cursor:not-allowed}\n.history-bar span{min-width:42px;text-align:center;color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums}\n@media (orientation:landscape) and (max-height:500px){.brush-control{grid-column:1/-1;grid-row:1}.palette-head{grid-column:1/-1;grid-row:2}.history-bar{grid-column:1/-1;grid-row:3}.tools{grid-column:1;grid-row:4}.palette{grid-column:2;grid-row:4;min-width:0}}"
+  ],
+  [
+    "<title>MAKAK COLOR 2.0.3</title>",
+    "<title>MAKAK COLOR 2.1.0</title>"
+  ],
+  [
+    "<span class=\"version\">2.0.3</span>",
+    "<span class=\"version\">2.1.0</span>"
+  ],
+  [
+    "function paintCell(x,y,color){if(x<0||y<0||x>=a.w||y>=a.h)return false;const i=y*a.w+x,v=a.pixels[i];if(!v||filled[i]||v!==color)return false;filled[i]=1;",
+    "function paintCell(x,y,color){if(x<0||y<0||x>=a.w||y>=a.h)return false;const i=y*a.w+x,v=a.pixels[i];if(!v||filled[i]||v!==color)return false;recordHistory(i);filled[i]=1;"
+  ],
+  [
+    "function eraseCell(x,y){if(x<0||y<0||x>=a.w||y>=a.h)return false;const i=y*a.w+x,v=a.pixels[i];if(!v||!filled[i])return false;filled[i]=0;",
+    "function eraseCell(x,y){if(x<0||y<0||x>=a.w||y>=a.h)return false;const i=y*a.w+x,v=a.pixels[i];if(!v||!filled[i])return false;recordHistory(i);filled[i]=0;"
+  ],
+  [
+    "}queueSave();queueRefresh();scheduleDraw();if(done===total){completionPending=true;",
+    "}if(!historyHold)commitHistory();queueSave();queueRefresh();scheduleDraw();if(done===total){completionPending=true;"
+  ],
+  [
+    "function afterErase(changed){if(!changed)return;feedback('erase');completionPending=false;queueSave();",
+    "function afterErase(changed){if(!changed)return;feedback('erase');completionPending=false;if(!historyHold)commitHistory();queueSave();"
+  ],
+  [
+    "function startBrush(){if(!gesture||gesture.mode!=='pending'||pointers.size!==1)return;stopHold();if(gesture.tool==='fill'||gesture.tool==='bomb')return;gesture.mode='brush';",
+    "function startBrush(){if(!gesture||gesture.mode!=='pending'||pointers.size!==1)return;stopHold();if(gesture.tool==='fill'||gesture.tool==='bomb')return;historyHold=true;beginHistory();gesture.mode='brush';"
+  ],
+  [
+    "}if(!pointers.size){gesture=null;$('boardWrap').classList.remove('active');setPan(panMode);showComplete()}}",
+    "}historyHold=false;commitHistory();if(!pointers.size){gesture=null;$('boardWrap').classList.remove('active');setPan(panMode);showComplete()}}"
+  ],
+  [
+    "a=art;activePixelArt=null;activePixels=art.pixels;",
+    "a=art;resetHistory();activePixelArt=null;activePixels=art.pixels;"
+  ],
+  [
+    "flushSave();a=null;activePixelArt=null;",
+    "flushSave();a=null;resetHistory();activePixelArt=null;"
+  ],
+  [
+    "endAll();clearHint();flushSave();effects=[];filled.fill(0);",
+    "endAll();resetHistory();clearHint();flushSave();effects=[];filled.fill(0);"
   ]
 ]

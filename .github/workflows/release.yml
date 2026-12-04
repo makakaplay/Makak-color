@@ -1,4 +1,4 @@
-name: MAKAK COLOR 2.0.3 Release
+name: MAKAK COLOR 2.1.0 Release
 on:
   push:
     branches: [main]
@@ -62,9 +62,9 @@ jobs:
         with:
           gradle-version: '8.9'
       - run: gradle -p android --no-daemon assembleDebug
-      - run: cp android/app/build/outputs/apk/debug/app-debug.apk MAKAK-COLOR-v2.0.3.apk
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk MAKAK-COLOR-v2.1.0.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: MAKAK-COLOR-v2.0.3-APK
-          path: MAKAK-COLOR-v2.0.3.apk
+          name: MAKAK-COLOR-v2.1.0-APK
+          path: MAKAK-COLOR-v2.1.0.apk
           if-no-files-found: error
