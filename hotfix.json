@@ -1,19 +1,19 @@
 [
   [
     "<title>MAKAK COLOR 2.0</title>",
-    "<title>MAKAK COLOR 2.0.1</title>"
+    "<title>MAKAK COLOR 2.0.2</title>"
   ],
   [
     "<span class=\"version\">2.0</span>",
-    "<span class=\"version\">2.0.1</span>"
+    "<span class=\"version\">2.0.2</span>"
   ],
   [
     "<script>\nconst ART=",
-    "<script>\nwindow.makakStartupError=function(){const el=document.getElementById('storageBoot');if(!el||el.hidden||el.dataset.failed)return;el.dataset.failed='1';el.replaceChildren();const box=document.createElement('div');box.style.cssText='max-width:320px;padding:24px;text-align:center';const msg=document.createElement('p');msg.textContent='Не удалось открыть галерею. Сохранения не удалены.';const retry=document.createElement('button');retry.textContent='Повторить';retry.onclick=()=>location.reload();box.append(msg,retry);el.append(box)};\nsetTimeout(()=>window.makakStartupError(),15000);\n</script><script>\nconst ART="
+    "<script>\n(function(){\nvar boot=document.getElementById('storageBoot');\nwindow.makakStartupError=function(error){\n if(!boot||boot.hidden)return;\n boot.textContent='Не удалось запустить игру. Сохранения не удалены.';\n var b=document.createElement('button');b.textContent='Повторить';b.onclick=function(){location.reload()};boot.appendChild(b);\n if(error&&window.console)console.error(error);\n};\nwindow.addEventListener('error',function(e){if(!boot.hidden)window.makakStartupError(e.message)});\nwindow.addEventListener('unhandledrejection',function(e){if(!boot.hidden)window.makakStartupError(e.reason)});\nsetTimeout(function(){if(!boot.hidden)window.makakStartupError('Startup timeout')},15000);\nif(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function(){while(this.firstChild)this.removeChild(this.firstChild);for(var i=0;i<arguments.length;i++)this.appendChild(typeof arguments[i]==='string'?document.createTextNode(arguments[i]):arguments[i])};\nif(!Object.fromEntries)Object.fromEntries=function(entries){var o={};for(var pair of entries)Object.defineProperty(o,pair[0],{value:pair[1],writable:true,enumerable:true,configurable:true});return o};\n})();\n</script><script type=\"application/json\" id=\"makak-art\">"
   ],
   [
     "function dbGet(key){return new Promise((ok,fail)=>{const r=studioDB.transaction('data').objectStore('data').get(key);r.onsuccess=()=>ok(r.result);r.onerror=()=>fail(r.error)})}\nasync function initStudioDB(){try{if(!window.indexedDB)throw Error();studioDB=await new Promise((ok,fail)=>{const r=indexedDB.open('makak-color-v18',1);r.onupgradeneeded=()=>r.result.createObjectStore('data');r.onsuccess=()=>ok(r.result);r.onerror=r.onblocked=()=>fail(Error())});const index=await dbGet('index19');let stored=null;if(index){const [custom,records]=await Promise.all([Promise.all(index.custom.map(id=>dbGet('custom:'+id))),Promise.all(index.state.map(id=>dbGet('progress:'+id)))]);if(records.some(v=>typeof v!=='string'))throw Error('Missing progress');stored={custom,state:Object.fromEntries(index.state.map((id,i)=>[id,records[i]])),meta:index.meta}}else stored=await dbGet('snapshot');if(stored){const customs=parseCustom(stored.custom),next=Object.fromEntries(Object.entries(stored.state).map(([id,v])=>[id,decodeOrder(v)]));ART.splice(BASE_COUNT,ART.length-BASE_COUNT,...customs);state=next;meta=stored.meta;reindex();if(index){committedState=new Map(Object.entries(state));committedCustom=new Map(customs.map(x=>[x.id,x]))}}if(!index)persist();storageOK=true;dbReady=true;renderHome();storageUI()}catch{if(studioDB){studioDB.close();storageLocked=true}studioDB=null;storageOK=false;renderHome();storageUI()}finally{$('storageBoot').hidden=true}}\n",
-    "const STORAGE_TIMEOUT=5000;\nfunction storageDeadline(promise,ms=STORAGE_TIMEOUT){\n  let timer;\n  return Promise.race([promise,new Promise((_,fail)=>{timer=setTimeout(()=>fail(Error('Storage timeout')),ms)})]).finally(()=>clearTimeout(timer));\n}\nfunction openStudioDB(){\n  return new Promise((ok,fail)=>{\n    let settled=false;\n    const r=indexedDB.open('makak-color-v18',1);\n    const finishError=error=>{if(settled)return;settled=true;clearTimeout(timer);fail(error||Error('Storage unavailable'))};\n    const timer=setTimeout(()=>finishError(Error('Storage open timeout')),STORAGE_TIMEOUT);\n    r.onupgradeneeded=()=>{if(settled){try{r.transaction.abort()}catch{};return}if(!r.result.objectStoreNames.contains('data'))r.result.createObjectStore('data')};\n    r.onsuccess=()=>{if(settled){r.result.close();return}settled=true;clearTimeout(timer);ok(r.result)};\n    r.onerror=()=>finishError(r.error);\n    r.onblocked=()=>finishError(Error('Storage blocked'));\n  });\n}\nfunction dbGet(key){return new Promise((ok,fail)=>{\n  const tx=studioDB.transaction('data','readonly'),r=tx.objectStore('data').get(key);\n  r.onsuccess=()=>ok(r.result);r.onerror=()=>fail(r.error);tx.onabort=()=>fail(tx.error||Error('Read aborted'));\n})}\nasync function initStudioDB(){\n  const initialState=state,initialMeta=meta,initialCustoms=ART.slice(BASE_COUNT);\n  let migrate=false;\n  try{\n    if(!window.indexedDB){dbReady=true;return}\n    studioDB=await openStudioDB();\n    studioDB.onversionchange=()=>{if(studioDB){studioDB.close();studioDB=null}storageLocked=true;storageOK=false;storageUI()};\n    const result=await storageDeadline((async()=>{\n      const index=await dbGet('index19');let stored=null;\n      if(index!==undefined){\n        if(!index||!Array.isArray(index.custom)||!Array.isArray(index.state))throw Error('Invalid storage index');\n        const [custom,records]=await Promise.all([Promise.all(index.custom.map(id=>dbGet('custom:'+id))),Promise.all(index.state.map(id=>dbGet('progress:'+id)))]);\n        if(records.some(v=>typeof v!=='string'))throw Error('Missing progress');\n        stored={custom,state:Object.fromEntries(index.state.map((id,i)=>[id,records[i]])),meta:index.meta};\n      }else stored=await dbGet('snapshot');\n      return {index,stored};\n    })());\n    const {index,stored}=result;\n    if(stored!==undefined&&stored!==null){\n      const customs=parseCustom(stored.custom),next=Object.fromEntries(Object.entries(stored.state).map(([id,v])=>[id,decodeOrder(v)]));\n      if(!stored.meta||!Array.isArray(stored.meta.favorites)||!stored.meta.recent||typeof stored.meta.recent!=='object')throw Error('Invalid metadata');\n      ART.splice(BASE_COUNT,ART.length-BASE_COUNT,...customs);state=next;meta=stored.meta;reindex();\n      if(index){committedState=new Map(Object.entries(state));committedCustom=new Map(customs.map(x=>[x.id,x]))}\n    }\n    storageOK=true;dbReady=true;migrate=!index;\n  }catch(error){\n    console.warn('MAKAK COLOR storage recovery:',error);\n    if(studioDB){studioDB.close();studioDB=null}\n    storageLocked=true;storageOK=false;dbReady=true;\n    state=initialState;meta=initialMeta;ART.splice(BASE_COUNT,ART.length-BASE_COUNT,...initialCustoms);reindex();\n  }finally{\n    try{renderHome();if(migrate)persist();storageUI();$('storageBoot').hidden=true}\n    catch(error){console.error('MAKAK COLOR gallery startup:',error);window.makakStartupError?.()}\n  }\n}\n"
+    "const STORAGE_TIMEOUT=3000;\nfunction storageDeadline(promise,ms=STORAGE_TIMEOUT){\n  let timer;\n  return Promise.race([promise,new Promise((_,fail)=>{timer=setTimeout(()=>fail(Error('Storage timeout')),ms)})]).finally(()=>clearTimeout(timer));\n}\nfunction openStudioDB(){\n  return new Promise((ok,fail)=>{\n    let settled=false;\n    const r=indexedDB.open('makak-color-v18',1);\n    const finishError=error=>{if(settled)return;settled=true;clearTimeout(timer);fail(error||Error('Storage unavailable'))};\n    const timer=setTimeout(()=>finishError(Error('Storage open timeout')),STORAGE_TIMEOUT);\n    r.onupgradeneeded=()=>{if(settled){try{r.transaction.abort()}catch{};return}if(!r.result.objectStoreNames.contains('data'))r.result.createObjectStore('data')};\n    r.onsuccess=()=>{if(settled){r.result.close();return}settled=true;clearTimeout(timer);ok(r.result)};\n    r.onerror=()=>finishError(r.error);\n    r.onblocked=()=>finishError(Error('Storage blocked'));\n  });\n}\nfunction dbGet(key){return new Promise((ok,fail)=>{\n  const tx=studioDB.transaction('data','readonly'),r=tx.objectStore('data').get(key);\n  r.onsuccess=()=>ok(r.result);r.onerror=()=>fail(r.error);tx.onabort=()=>fail(tx.error||Error('Read aborted'));\n})}\nasync function initStudioDB(){\n  const initialState=state,initialMeta=meta,initialCustoms=ART.slice(BASE_COUNT);\n  let migrate=false;\n  try{\n    if(!window.indexedDB){dbReady=true;return}\n    studioDB=await openStudioDB();\n    studioDB.onversionchange=()=>{if(studioDB){studioDB.close();studioDB=null}storageLocked=true;storageOK=false;storageUI()};\n    const result=await storageDeadline((async()=>{\n      const index=await dbGet('index19');let stored=null;\n      if(index!==undefined){\n        if(!index||!Array.isArray(index.custom)||!Array.isArray(index.state))throw Error('Invalid storage index');\n        const [custom,records]=await Promise.all([Promise.all(index.custom.map(id=>dbGet('custom:'+id))),Promise.all(index.state.map(id=>dbGet('progress:'+id)))]);\n        if(records.some(v=>typeof v!=='string'))throw Error('Missing progress');\n        stored={custom,state:Object.fromEntries(index.state.map((id,i)=>[id,records[i]])),meta:index.meta};\n      }else stored=await dbGet('snapshot');\n      return {index,stored};\n    })());\n    const {index,stored}=result;\n    if(stored!==undefined&&stored!==null){\n      const customs=parseCustom(stored.custom),next=Object.fromEntries(Object.entries(stored.state).map(([id,v])=>[id,decodeOrder(v)]));\n      if(!stored.meta||!Array.isArray(stored.meta.favorites)||!stored.meta.recent||typeof stored.meta.recent!=='object')throw Error('Invalid metadata');\n      ART.splice(BASE_COUNT,ART.length-BASE_COUNT,...customs);state=next;meta=stored.meta;reindex();\n      if(index){committedState=new Map(Object.entries(state));committedCustom=new Map(customs.map(x=>[x.id,x]))}\n    }\n    storageOK=true;dbReady=true;migrate=!index;\n  }catch(error){\n    console.warn('MAKAK COLOR storage recovery:',error);\n    if(studioDB){studioDB.close();studioDB=null}\n    storageLocked=true;storageOK=false;dbReady=true;\n    state=initialState;meta=initialMeta;ART.splice(BASE_COUNT,ART.length-BASE_COUNT,...initialCustoms);reindex();\n  }finally{\n    try{renderHome();$('storageBoot').hidden=true;if(migrate)persist();storageUI()}\n    catch(error){console.error('MAKAK COLOR gallery startup:',error);if(window.makakStartupError)window.makakStartupError(error)}\n  }\n}\n"
   ],
   [
     "meta:structuredClone(meta)",
@@ -30,5 +30,65 @@
   [
     "if(!storageOK){notify('Сначала скачай резервную копию.');return}",
     "if(!storageOK&&!storageLocked){notify('Сначала скачай резервную копию.');return}"
+  ],
+  [
+    "]; const $=id=>document.getElementById(id); const KEY='makak-color-v01',META_KEY='makak-color-meta-v05',CUSTOM_KEY='makak-color-custom-v06';const HD=",
+    "]</script><script type=\"application/json\" id=\"makak-hd\">"
+  ],
+  [
+    "];let activePixelArt=",
+    "]</script><script>\nfunction readArtData(id){const el=document.getElementById(id);const data=JSON.parse(el.textContent);el.parentNode.removeChild(el);return data}\nconst ART=readArtData('makak-art'); const $=id=>document.getElementById(id); const KEY='makak-color-v01',META_KEY='makak-color-meta-v05',CUSTOM_KEY='makak-color-custom-v06';const HD=readArtData('makak-hd');let activePixelArt="
+  ],
+  [
+    "<div id=\"storageBoot\">Открываю хранилище…</div>",
+    "<div id=\"storageBoot\" role=\"status\" aria-live=\"polite\">Подготовка раскрасок…</div>"
+  ],
+  [
+    "</style></head>",
+    "#storageBoot{position:relative!important;inset:auto!important;z-index:auto!important;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px;padding:12px 16px;font-size:13px;border-bottom:1px solid #8883}#storageBoot[hidden]{display:none!important}#storageBoot button{border:1px solid #8885;border-radius:8px;padding:8px 14px;background:var(--bg);color:var(--ink)}\n</style></head>"
+  ],
+  [
+    "x.total??x.pixels.reduce",
+    "(x.total!==undefined&&x.total!==null)?x.total:x.pixels.reduce"
+  ],
+  [
+    ".replaceAll(\"ё\",\"е\")",
+    ".replace(/ё/g,\"е\")"
+  ],
+  [
+    "raw.meta?.recent?.[art.id]",
+    "(raw.meta&&raw.meta.recent&&raw.meta.recent[art.id])"
+  ],
+  [
+    "raw.meta?.favorites",
+    "(raw.meta&&raw.meta.favorites)"
+  ],
+  [
+    "e.getCoalescedEvents?.()",
+    "(e.getCoalescedEvents?e.getCoalescedEvents():[])"
+  ],
+  [
+    "reduceMotion.addEventListener?.('change',applyPrefs)",
+    "if(reduceMotion.addEventListener)reduceMotion.addEventListener('change',applyPrefs);else if(reduceMotion.addListener)reduceMotion.addListener(applyPrefs)"
+  ],
+  [
+    "replay?.returnFocus",
+    "replay&&replay.returnFocus"
+  ],
+  [
+    "f?.focus()",
+    "if(f)f.focus()"
+  ],
+  [
+    "reg.installing?.addEventListener('statechange',show)",
+    "if(reg.installing)reg.installing.addEventListener('statechange',show)"
+  ],
+  [
+    "navigator.serviceWorker.register('./sw.js')",
+    "navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'})"
+  ],
+  [
+    "if(requested)location.reload()",
+    "if(requested||!$('storageBoot').hidden)location.reload()"
   ]
 ]

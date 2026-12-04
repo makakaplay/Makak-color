@@ -10,6 +10,11 @@ for old, new in json.loads((root / 'hotfix.json').read_text(encoding='utf-8')):
     assert html.count(old) == 1, 'Hotfix anchor missing or duplicated: ' + old[:80]
     html = html.replace(old, new, 1)
 data = html.encode('utf-8')
+# Validate both embedded JSON catalogs and ensure all original artwork IDs survive.
+catalogs = re.findall(r'<script type="application/json" id="makak-(?:art|hd)">(.*?)</script>', html, re.S)
+assert len(catalogs) == 2
+artworks = [art for catalog in catalogs for art in json.loads(catalog)]
+assert len(artworks) == 774 and len({art['id'] for art in artworks}) == 774
 # Syntax check every inline script using the runner's installed Node.js.
 for i, script in enumerate(re.findall(r'<script>(.*?)</script>', html, re.S)):
     subprocess.run(['node', '--check'], input=script, text=True, check=True)
