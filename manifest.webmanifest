@@ -3,7 +3,7 @@
   "name": "MAKAK COLOR",
   "short_name": "MAKAK COLOR",
   "lang": "ru",
-  "description": "Ultimate Edition — 778 пиксельных раскрасок и фотостудия.",
+  "description": "Definitive Edition — пиксельные раскраски, фотостудия и локальный профиль.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
