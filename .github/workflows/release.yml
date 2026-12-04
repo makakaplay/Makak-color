@@ -1,4 +1,4 @@
-name: MAKAK COLOR 3.0.1 Release
+name: MAKAK COLOR 3.0.2 Release
 on:
   push:
     branches: [main]
@@ -67,11 +67,11 @@ jobs:
         with:
           gradle-version: '8.9'
       - run: gradle -p android --no-daemon assembleDebug
-      - run: cp android/app/build/outputs/apk/debug/app-debug.apk MAKAK-COLOR-v3.0.1.apk
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk MAKAK-COLOR-v3.0.2.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: MAKAK-COLOR-v3.0.1-APK
-          path: MAKAK-COLOR-v3.0.1.apk
+          name: MAKAK-COLOR-v3.0.2-APK
+          path: MAKAK-COLOR-v3.0.2.apk
           if-no-files-found: error
 
       - name: Publish APK release
@@ -79,8 +79,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if gh release view v3.0.1 >/dev/null 2>&1; then
-            gh release upload v3.0.1 MAKAK-COLOR-v3.0.1.apk --clobber
+          if gh release view v3.0.2 >/dev/null 2>&1; then
+            gh release upload v3.0.2 MAKAK-COLOR-v3.0.2.apk --clobber
           else
-            gh release create v3.0.1 MAKAK-COLOR-v3.0.1.apk --target "$GITHUB_SHA" --title "MAKAK COLOR 3.0.1 — Definitive Edition" --notes "Android debug-signed APK; offline pixel coloring."
+            gh release create v3.0.2 MAKAK-COLOR-v3.0.2.apk --target "$GITHUB_SHA" --title "MAKAK COLOR 3.0.2 — Definitive Edition" --notes "Android debug-signed APK; offline pixel coloring."
           fi
