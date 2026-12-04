@@ -1,0 +1,34 @@
+[
+  [
+    "<title>MAKAK COLOR 2.0</title>",
+    "<title>MAKAK COLOR 2.0.1</title>"
+  ],
+  [
+    "<span class=\"version\">2.0</span>",
+    "<span class=\"version\">2.0.1</span>"
+  ],
+  [
+    "<script>\nconst ART=",
+    "<script>\nwindow.makakStartupError=function(){const el=document.getElementById('storageBoot');if(!el||el.hidden||el.dataset.failed)return;el.dataset.failed='1';el.replaceChildren();const box=document.createElement('div');box.style.cssText='max-width:320px;padding:24px;text-align:center';const msg=document.createElement('p');msg.textContent='Не удалось открыть галерею. Сохранения не удалены.';const retry=document.createElement('button');retry.textContent='Повторить';retry.onclick=()=>location.reload();box.append(msg,retry);el.append(box)};\nsetTimeout(()=>window.makakStartupError(),15000);\n</script><script>\nconst ART="
+  ],
+  [
+    "function dbGet(key){return new Promise((ok,fail)=>{const r=studioDB.transaction('data').objectStore('data').get(key);r.onsuccess=()=>ok(r.result);r.onerror=()=>fail(r.error)})}\nasync function initStudioDB(){try{if(!window.indexedDB)throw Error();studioDB=await new Promise((ok,fail)=>{const r=indexedDB.open('makak-color-v18',1);r.onupgradeneeded=()=>r.result.createObjectStore('data');r.onsuccess=()=>ok(r.result);r.onerror=r.onblocked=()=>fail(Error())});const index=await dbGet('index19');let stored=null;if(index){const [custom,records]=await Promise.all([Promise.all(index.custom.map(id=>dbGet('custom:'+id))),Promise.all(index.state.map(id=>dbGet('progress:'+id)))]);if(records.some(v=>typeof v!=='string'))throw Error('Missing progress');stored={custom,state:Object.fromEntries(index.state.map((id,i)=>[id,records[i]])),meta:index.meta}}else stored=await dbGet('snapshot');if(stored){const customs=parseCustom(stored.custom),next=Object.fromEntries(Object.entries(stored.state).map(([id,v])=>[id,decodeOrder(v)]));ART.splice(BASE_COUNT,ART.length-BASE_COUNT,...customs);state=next;meta=stored.meta;reindex();if(index){committedState=new Map(Object.entries(state));committedCustom=new Map(customs.map(x=>[x.id,x]))}}if(!index)persist();storageOK=true;dbReady=true;renderHome();storageUI()}catch{if(studioDB){studioDB.close();storageLocked=true}studioDB=null;storageOK=false;renderHome();storageUI()}finally{$('storageBoot').hidden=true}}\n",
+    "const STORAGE_TIMEOUT=5000;\nfunction storageDeadline(promise,ms=STORAGE_TIMEOUT){\n  let timer;\n  return Promise.race([promise,new Promise((_,fail)=>{timer=setTimeout(()=>fail(Error('Storage timeout')),ms)})]).finally(()=>clearTimeout(timer));\n}\nfunction openStudioDB(){\n  return new Promise((ok,fail)=>{\n    let settled=false;\n    const r=indexedDB.open('makak-color-v18',1);\n    const finishError=error=>{if(settled)return;settled=true;clearTimeout(timer);fail(error||Error('Storage unavailable'))};\n    const timer=setTimeout(()=>finishError(Error('Storage open timeout')),STORAGE_TIMEOUT);\n    r.onupgradeneeded=()=>{if(settled){try{r.transaction.abort()}catch{};return}if(!r.result.objectStoreNames.contains('data'))r.result.createObjectStore('data')};\n    r.onsuccess=()=>{if(settled){r.result.close();return}settled=true;clearTimeout(timer);ok(r.result)};\n    r.onerror=()=>finishError(r.error);\n    r.onblocked=()=>finishError(Error('Storage blocked'));\n  });\n}\nfunction dbGet(key){return new Promise((ok,fail)=>{\n  const tx=studioDB.transaction('data','readonly'),r=tx.objectStore('data').get(key);\n  r.onsuccess=()=>ok(r.result);r.onerror=()=>fail(r.error);tx.onabort=()=>fail(tx.error||Error('Read aborted'));\n})}\nasync function initStudioDB(){\n  const initialState=state,initialMeta=meta,initialCustoms=ART.slice(BASE_COUNT);\n  let migrate=false;\n  try{\n    if(!window.indexedDB){dbReady=true;return}\n    studioDB=await openStudioDB();\n    studioDB.onversionchange=()=>{if(studioDB){studioDB.close();studioDB=null}storageLocked=true;storageOK=false;storageUI()};\n    const result=await storageDeadline((async()=>{\n      const index=await dbGet('index19');let stored=null;\n      if(index!==undefined){\n        if(!index||!Array.isArray(index.custom)||!Array.isArray(index.state))throw Error('Invalid storage index');\n        const [custom,records]=await Promise.all([Promise.all(index.custom.map(id=>dbGet('custom:'+id))),Promise.all(index.state.map(id=>dbGet('progress:'+id)))]);\n        if(records.some(v=>typeof v!=='string'))throw Error('Missing progress');\n        stored={custom,state:Object.fromEntries(index.state.map((id,i)=>[id,records[i]])),meta:index.meta};\n      }else stored=await dbGet('snapshot');\n      return {index,stored};\n    })());\n    const {index,stored}=result;\n    if(stored!==undefined&&stored!==null){\n      const customs=parseCustom(stored.custom),next=Object.fromEntries(Object.entries(stored.state).map(([id,v])=>[id,decodeOrder(v)]));\n      if(!stored.meta||!Array.isArray(stored.meta.favorites)||!stored.meta.recent||typeof stored.meta.recent!=='object')throw Error('Invalid metadata');\n      ART.splice(BASE_COUNT,ART.length-BASE_COUNT,...customs);state=next;meta=stored.meta;reindex();\n      if(index){committedState=new Map(Object.entries(state));committedCustom=new Map(customs.map(x=>[x.id,x]))}\n    }\n    storageOK=true;dbReady=true;migrate=!index;\n  }catch(error){\n    console.warn('MAKAK COLOR storage recovery:',error);\n    if(studioDB){studioDB.close();studioDB=null}\n    storageLocked=true;storageOK=false;dbReady=true;\n    state=initialState;meta=initialMeta;ART.splice(BASE_COUNT,ART.length-BASE_COUNT,...initialCustoms);reindex();\n  }finally{\n    try{renderHome();if(migrate)persist();storageUI();$('storageBoot').hidden=true}\n    catch(error){console.error('MAKAK COLOR gallery startup:',error);window.makakStartupError?.()}\n  }\n}\n"
+  ],
+  [
+    "meta:structuredClone(meta)",
+    "meta:JSON.parse(JSON.stringify(meta))"
+  ],
+  [
+    "new ResizeObserver(scheduleDraw).observe($('boardWrap'))",
+    "if(typeof ResizeObserver==='function')new ResizeObserver(scheduleDraw).observe($('boardWrap'))"
+  ],
+  [
+    "Ошибка чтения IndexedDB — запись заблокирована для защиты данных",
+    "Режим восстановления: старые сохранения защищены. Скачай резервную копию текущего прогресса."
+  ],
+  [
+    "if(!storageOK){notify('Сначала скачай резервную копию.');return}",
+    "if(!storageOK&&!storageLocked){notify('Сначала скачай резервную копию.');return}"
+  ]
+]
